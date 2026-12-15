@@ -71,6 +71,7 @@ type HostResourceModel struct {
 	RandomPassword          types.Bool   `tfsdk:"random_password"`
 	GeneratedPassword       types.String `tfsdk:"generated_password"`
 	UpdateDns               types.Bool   `tfsdk:"update_dns"`
+	ManagedHost             types.List   `tfsdk:"managed_host"`
 }
 
 func (r *HostResource) Metadata(ctx context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
@@ -189,6 +190,11 @@ func (r *HostResource) Schema(ctx context.Context, req resource.SchemaRequest, r
 				Optional:            true,
 				Computed:            true,
 				Default:             booldefault.StaticBool(true),
+			},
+			"managed_host": schema.ListAttribute{
+				MarkdownDescription: "Hosts that manage this host (IPA `Managed by`). Read-only: use `freeipa_host_managedby_membership` to manage these relationships.",
+				Computed:            true,
+				ElementType:         types.StringType,
 			},
 		},
 	}
@@ -333,6 +339,14 @@ func (r *HostResource) Create(ctx context.Context, req resource.CreateRequest, r
 	}
 
 	data.Id = types.StringValue(res.Result.Fqdn)
+
+	var managedHost []string
+	if res.Result.ManagedbyHost != nil {
+		managedHost = *res.Result.ManagedbyHost
+	}
+	var diagManagedHost diag.Diagnostics
+	data.ManagedHost, diagManagedHost = types.ListValueFrom(ctx, types.StringType, managedHost)
+	resp.Diagnostics.Append(diagManagedHost...)
 
 	if resp.Diagnostics.HasError() {
 		return
@@ -480,6 +494,14 @@ func (r *HostResource) Read(ctx context.Context, req resource.ReadRequest, resp 
 	if res.Result.Ipakrboktoauthasdelegate != nil && !data.TrustedToAuthAsDelegate.IsNull() {
 		data.TrustedToAuthAsDelegate = types.BoolValue(*res.Result.Ipakrboktoauthasdelegate)
 	}
+
+	var managedHost []string
+	if res.Result.ManagedbyHost != nil {
+		managedHost = *res.Result.ManagedbyHost
+	}
+	var diagManagedHost diag.Diagnostics
+	data.ManagedHost, diagManagedHost = types.ListValueFrom(ctx, types.StringType, managedHost)
+	resp.Diagnostics.Append(diagManagedHost...)
 
 	data.Id = data.Name
 	tflog.Debug(ctx, fmt.Sprintf("[DEBUG] Read freeipa host %s", res.Result.Fqdn))
@@ -646,6 +668,7 @@ func (r *HostResource) Update(ctx context.Context, req resource.UpdateRequest, r
 	}
 
 	data.GeneratedPassword = state.GeneratedPassword
+	data.ManagedHost = state.ManagedHost
 	data.Id = data.Name
 
 	if resp.Diagnostics.HasError() {

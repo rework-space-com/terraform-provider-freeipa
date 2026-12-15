@@ -74,3 +74,4 @@ resource "freeipa_host" "testhost" {
 
 - `generated_password` (String, Sensitive) Generated random password created at host creation
 - `id` (String) ID of the resource
+- `managed_host` (List of String) Hosts that manage this host (IPA `Managed by`). Read-only: use `freeipa_host_managedby_membership` to manage these relationships.

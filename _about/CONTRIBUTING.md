@@ -104,8 +104,8 @@ $ docker-compose up
 Leave this process running in your terminal window. Wait until the FreeIPA server configuration is finished. In the original terminal window, verify that the FreeIPA server is running by sending the following requests:
 
 ```bash
-$ curl --insecure -s -c ./cookie.txt -k -H "Content-Type: application/x-www-form-urlencoded" -H "Accept: text/plain" -d "user=admin&password=P@ssword" https://ipa.ipatest.lan/ipa/session/login_password
-$ curl --insecure  -k -b ./cookie.txt -H "Referer: https://ipa.ipatest.lan/ipa" -H "Content-Type:application/json" https://ipa.ipatest.lan/ipa/json --data '{"method":"env","params":[["version"],{}],"id":0}'
+$ curl --insecure -s -c ./cookie.txt -k -H "Content-Type: application/x-www-form-urlencoded" -H "Accept: text/plain" -d "user=admin&password=P@ssword" https://ipa.ipatest.lan:8443/ipa/session/login_password
+$ curl --insecure  -k -b ./cookie.txt -H "Referer: https://ipa.ipatest.lan:8443/ipa" -H "Content-Type:application/json" https://ipa.ipatest.lan:8443/ipa/json --data '{"method":"env","params":[["version"],{}],"id":0}'
 ```
 You should get a response from the FreeIPA API server that contains the server version and information about the principal used for authentication:
 ```shell
